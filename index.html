@@ -786,6 +786,16 @@
             <div id="generalMap"></div>
           </div>
         </div>
+        <!-- ficha do país logo abaixo do mapa geral -->
+        <div class="section">
+          <h3 id="factsTitle">Ficha do país</h3>
+          <p class="sub" id="factsSub">Capital, maior cidade, população, moeda, línguas e mais.</p>
+          <dl class="facts" id="facts"></dl>
+          <p class="say-msg" id="sayMsg" aria-live="polite"></p>
+          <p class="gov-note" id="govNote"></p>
+        </div>
+        <!-- abaixo da ficha: mapa das divisões e, embaixo dele, a lista
+             das divisões administrativas -->
         <div class="section">
           <h3 id="divMapTitle">Mapa e divisões administrativas</h3>
           <p class="sub" id="divMapSub"></p>
@@ -804,14 +814,7 @@
           <input id="divFilter" type="search" placeholder="Filtrar divisão ou capital…" aria-label="Filtrar divisões" />
           <div id="divList"></div>
         </div>
-        <div class="section">
-          <h3 id="factsTitle">Ficha do país</h3>
-          <p class="sub" id="factsSub">Capital, maior cidade, população, moeda, línguas e mais.</p>
-          <dl class="facts" id="facts"></dl>
-          <p class="say-msg" id="sayMsg" aria-live="polite"></p>
-          <p class="gov-note" id="govNote"></p>
-        </div>
-        <!-- episódio do podcast sobre o país, logo depois da ficha -->
+        <!-- episódio do podcast sobre o país, depois das divisões -->
         <div class="section">
           <a class="btn-ep" id="hEpisode" href="#" target="_blank" rel="noopener">
             <span class="play">▶</span>
@@ -4210,12 +4213,12 @@
         if(info.nota) html+='<h3>'+esc(t('flagNoteH'))+'</h3><p>'+esc(info.nota)+'</p>';
         return html;
       }
-      /* monta a ficha limpa de papel A4, nesta ordem: cabeçalho com
-         bandeira e mapa de localização no topo, mapa geral, ficha do
-         país (dados) logo abaixo do mapa geral, episódio do podcast
-         logo depois da ficha, divisões administrativas (mapa e lista
-         completa em duas colunas), significado da bandeira, fotos e
-         fontes. Sem botões nem menus. */
+      /* monta a ficha limpa de papel A4, na mesma ordem da tela:
+         cabeçalho com bandeira e mapa de localização no topo, mapa
+         geral, ficha do país (dados) logo abaixo do mapa geral,
+         divisões administrativas (mapa e lista completa em duas
+         colunas) logo abaixo da ficha, episódio do podcast,
+         significado da bandeira, fotos e fontes. Sem botões nem menus. */
       function assemblePrintSheet(c,mapHtml,flagInfo){
         var loc=UI_LANG==='pt'?'pt-BR':UI_LANG;
         var dateTxt='';
@@ -4287,12 +4290,7 @@
           '<p class="ps-sub">'+esc(t('factsSub'))+'</p>'+
           '<dl class="facts">'+factsHtml+'</dl>'+
           (govFacts(c,true)?'<p class="gov-note">'+esc(t3('govNote'))+'</p>':'')+'</div>';
-        /* episódio do podcast, logo depois da ficha */
-        html+='<div class="pdf-block"><p class="ps-ep">▶ '+
-          esc(fmt(t('listenEp'),{n:c.ep.n,name:cname(c)}))+
-          ' — Um País Por Vez'+(durTxt(c.ep.dur)?' · '+durTxt(c.ep.dur):'')+
-          (t('audioLang')?' · '+esc(t('audioLang')):'')+'</p>'+
-          '<p class="ps-epurl">'+esc(c.ep.link)+'</p></div>';
+        /* abaixo da ficha: mapa das divisões e a lista embaixo dele */
         html+='<div class="pdf-block"><h2>'+esc(mapTitle)+'</h2>'+
           '<p class="ps-sub">'+esc(mapSub)+'</p>'+
           '<div class="ps-map">'+mapHtml+'</div></div>';
@@ -4323,6 +4321,12 @@
           html+='<div class="pdf-block"><h2>'+esc(t('noDivTitle'))+'</h2>'+
             '<p class="ps-sub">'+esc(t('noDivSub'))+'</p></div>';
         }
+        /* episódio do podcast, depois das divisões */
+        html+='<div class="pdf-block"><p class="ps-ep">▶ '+
+          esc(fmt(t('listenEp'),{n:c.ep.n,name:cname(c)}))+
+          ' — Um País Por Vez'+(durTxt(c.ep.dur)?' · '+durTxt(c.ep.dur):'')+
+          (t('audioLang')?' · '+esc(t('audioLang')):'')+'</p>'+
+          '<p class="ps-epurl">'+esc(c.ep.link)+'</p></div>';
         if(flagHtml)
           html+='<div class="pdf-block ps-flagmean"><h2>'+
             esc(fmt(t('flagTitle'),{name:cname(c)}))+'</h2>'+flagHtml+
