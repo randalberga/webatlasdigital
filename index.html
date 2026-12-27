@@ -81,7 +81,7 @@
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=Source+Serif+4:wght@600;700&display=swap" rel="stylesheet" />
     <style>
       :root{
         --navy:#0a2240; --navy2:#10315c; --orange:#f59e0b; --orange2:#d97706;
@@ -673,7 +673,53 @@
         #printSheet h2{break-after:avoid}
         *{-webkit-print-color-adjust:exact; print-color-adjust:exact}
       }
-    </style>
+    .fimg{display:inline-block; height:1em; width:auto; max-width:1.8em; vertical-align:-.12em; border-radius:3px; box-shadow:0 0 0 1px rgba(10,34,64,.2)}
+#hFlag .fimg{height:76px; max-width:150px}
+#pvFlag .fimg{height:34px; max-width:56px}
+.big-flag .fimg{height:auto; width:min(100%,300px); max-width:100%}
+.ps-flag .fimg{height:64px; max-width:130px}
+.tr-note{font-size:12px !important; color:var(--muted)}
+</style>
+<style>
+/* ===== Visual novo (só aparência) ===== */
+:root{--serif:'Source Serif 4',Georgia,serif; --navy:#082a45; --navy2:#0f4c6e; --bg:#f3f7f7; --line:#d3e0e3; --chip:#e8f0f1}
+@media (prefers-color-scheme:dark){:root{--bg:#07182a; --line:#1f405a; --chip:#12334b}}
+/* quadrícula de latitude e longitude */
+header,.ov-head{background-color:var(--navy);
+  background-image:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(160deg,var(--navy),var(--navy2));
+  background-size:32px 32px,32px 32px,100% 100%; border-bottom:3px solid var(--orange)}
+.brand img{height:68px}
+.brand .atlas-digital{font-family:var(--serif); font-weight:600; letter-spacing:.12em; color:#ffc14d}
+#search,#langSelect,#btnList{border-radius:999px}
+.menu-row button{background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.22); border-radius:999px; font-weight:700}
+.menu-row button:hover{background:rgba(255,255,255,.18)}
+.menu-row button.donate{background:var(--orange); border-color:var(--orange)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--orange); outline-offset:2px}
+.map-ctrls button,.legend,#preview{border:1px solid var(--line)}
+.map-ctrls button{border-radius:50%} .map-ctrls button.wide{border-radius:999px}
+.hero h1,.info-card h2,.flag-card h2,.ov-head h2,.section h3,#preview h2{font-family:var(--serif); font-weight:700; letter-spacing:-.01em}
+.hero h1{font-size:40px}
+#locatorMap,#generalMapWrap,#detailMapWrap{border-radius:8px; border:1px solid var(--line)}
+.hchip{background:transparent; border:1px solid var(--line)}
+.btn-ep{border-radius:999px; padding-inline:22px}
+.section{padding-top:30px}
+.section h3{font-size:23px; padding-bottom:6px; border-bottom:2px solid var(--ink); margin-bottom:8px}
+/* ficha em formato de índice de atlas */
+.facts{gap:0 22px !important}
+.facts .fact{background:transparent !important; border:0 !important; border-bottom:1px solid var(--line) !important; border-radius:0 !important; box-shadow:none !important; padding:11px 2px !important}
+.facts .fact dt{color:var(--muted); text-transform:none; letter-spacing:0; font-size:13px; font-weight:600}
+.facts .fact dd{font-size:16.5px}
+.idx b{font-family:var(--serif); font-size:28px; margin-inline-end:8px; font-variant-numeric:tabular-nums}
+.idx .pos{display:inline-block; font-weight:800; font-size:14px}
+.idx .bar{display:block; height:6px; border-radius:3px; background:var(--chip); margin:5px 0; overflow:hidden}
+.idx .bar i{display:block; height:100%; background:linear-gradient(90deg,var(--navy2),#1d9a96)}
+.idx small{display:block; color:var(--muted); font-size:12px}
+.country-row{border-radius:8px}
+.country-row:hover{border-color:var(--navy2)}
+.letter-head{font-family:var(--serif); font-size:20px; letter-spacing:0; border-bottom:1px solid var(--line)}
+.info-card,.flag-card{border-top:4px solid var(--orange)}
+</style>
+
   </head>
   <body>
     <div id="app">
@@ -2789,7 +2835,7 @@
           return;
         }
         selectedIso=iso;
-        $('pvFlag').textContent=c.flag||'🌐';
+        $('pvFlag').innerHTML=flagImg(c);
         $('pvName').textContent=cname(c);
         $('pvSub').textContent=t('capital')+': '+cityText(capitalShort(c))+' · '+
           continentName(c.continente)+' · '+t('episode')+' #'+c.ep.n;
@@ -2806,6 +2852,10 @@
 
       /* ---------- significado da bandeira ---------- */
       var bandeiras=null, bandeirasPromise=null, flagIso=null;
+      function flagImg(c){
+        var code=String(c.iso||'').toLowerCase();
+        return '<img class="fimg" crossorigin="anonymous" alt="" src="https://flagcdn.com/'+code+'.svg">';
+      }
       function loadBandeiras(){
         if(bandeiras) return Promise.resolve(bandeiras);
         if(!bandeirasPromise){
@@ -2819,23 +2869,70 @@
       function openFlagMeaning(iso){
         var c=byIso[iso]; if(!c) return;
         flagIso=iso;
-        $('flagBig').textContent=c.flag||'🌐';
+        $('flagBig').innerHTML=flagImg(c);
         $('flagTitle').textContent=fmt(t('flagTitle'),{name:cname(c)});
         $('flagBody').innerHTML='<p>'+esc(t('flagLoading'))+'</p>';
         $('flagModal').classList.add('open');
+        var lang=UI_LANG;
+        function stillOpen(){ return flagIso===iso && UI_LANG===lang; }
         loadBandeiras().then(function(b){
+          if(!stillOpen()) return;
           var info=b && b[iso];
-          if(!info){
-            $('flagBody').innerHTML='<p>'+esc(t('flagError'))+'</p>';
-            return;
-          }
-          var html='';
-          if(info.significado) html+='<h3>'+esc(t('flagMeaningH'))+'</h3><p>'+esc(info.significado)+'</p>';
-          if(info.descricao) html+='<h3>'+esc(t('flagHowH'))+'</h3><p>'+esc(info.descricao)+'</p>';
-          if(info.historia) html+='<h3>'+esc(t('flagHistoryH'))+'</h3><p>'+esc(info.historia)+'</p>';
-          if(info.nota) html+='<h3>'+esc(t('flagNoteH'))+'</h3><p>'+esc(info.nota)+'</p>';
-          $('flagBody').innerHTML=html||'<p>'+esc(t('flagUnavailable'))+'</p>';
+          if(!info){ $('flagBody').innerHTML='<p>'+esc(t('flagError'))+'</p>'; return; }
+          translateFlag(iso,info,lang).then(function(res){
+            if(!stillOpen()) return;
+            var tx=res.info, html='';
+            var note=FLAG_NOTE[lang];
+            if(note) html+='<p class="tr-note" dir="auto">'+esc(note[res.ok?0:1])+'</p>';
+            [['significado','flagMeaningH'],['descricao','flagHowH'],['historia','flagHistoryH'],['nota','flagNoteH']]
+              .forEach(function(f){
+                if(tx[f[0]]) html+='<h3>'+esc(t(f[1]))+'</h3><p'+(res.ok?'':' lang="pt" dir="ltr"')+'>'+esc(tx[f[0]])+'</p>';
+              });
+            $('flagBody').innerHTML=html||'<p>'+esc(t('flagUnavailable'))+'</p>';
+          });
         });
+      }
+      /* tradução automática do texto da bandeira, guardada só na memória */
+      var flagTrCache={};
+      var FLAG_NOTE={ /* [traduzido, falhou] */
+        en:['Machine translation','Translation unavailable right now. Showing the Portuguese text.'],
+        fr:['Traduction automatique','Traduction indisponible pour le moment. Texte en portugais.'],
+        de:['Maschinelle Übersetzung','Übersetzung derzeit nicht verfügbar. Text auf Portugiesisch.'],
+        es:['Traducción automática','Traducción no disponible ahora. Texto en portugués.'],
+        ar:['ترجمة آلية','الترجمة غير متاحة الآن. النص بالبرتغالية.'],
+        ru:['Машинный перевод','Перевод сейчас недоступен. Текст на португальском.'],
+        it:['Traduzione automatica','Traduzione non disponibile. Testo in portoghese.'],
+        id:['Terjemahan otomatis','Terjemahan belum tersedia. Teks dalam bahasa Portugis.'],
+        ms:['Terjemahan mesin','Terjemahan tidak tersedia. Teks dalam bahasa Portugis.']
+      };
+      function trGoogle(text,lang){
+        return fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=pt&tl='+lang+'&dt=t&q='+encodeURIComponent(text))
+          .then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
+          .then(function(d){ return d[0].map(function(x){return x[0]}).join(''); });
+      }
+      function trMyMemory(text,lang){ /* reserva: até 500 bytes por pedido */
+        var parts=[''];
+        text.split(/(?<=[.!?;,])\s+|\s+/).forEach(function(w){
+          var i=parts.length-1;
+          if((parts[i]+' '+w).length>400) parts.push(w); else parts[i]=(parts[i]+' '+w).trim();
+        });
+        return Promise.all(parts.map(function(q){
+          return fetch('https://api.mymemory.translated.net/get?langpair=pt|'+lang+'&q='+encodeURIComponent(q))
+            .then(function(r){ return r.json(); })
+            .then(function(d){ if(+d.responseStatus!==200) throw new Error(d.responseStatus); return d.responseData.translatedText; });
+        })).then(function(x){ return x.join(' '); });
+      }
+      function translateFlag(iso,info,lang){
+        if(lang==='pt') return Promise.resolve({ok:true,info:info});
+        var key=lang+'|'+iso;
+        if(flagTrCache[key]) return Promise.resolve({ok:true,info:flagTrCache[key]});
+        var out={};
+        return Promise.all(['significado','descricao','historia','nota'].map(function(f){
+          if(!info[f]) return null;
+          return trGoogle(info[f],lang).catch(function(){ return trMyMemory(info[f],lang); })
+            .then(function(x){ out[f]=x; });
+        })).then(function(){ flagTrCache[key]=out; return {ok:true,info:out}; })
+          .catch(function(){ return {ok:false,info:info}; });
       }
       function closeFlagMeaning(){ $('flagModal').classList.remove('open'); }
 
@@ -3201,7 +3298,7 @@
         }else{
           searchResults.innerHTML=hits.map(function(c){
             return '<button type="button" class="sr-item" data-iso="'+c.iso+'">'+
-              '<span class="flag">'+esc(c.flag)+'</span><span><b>'+esc(cname(c))+'</b>'+
+              '<span class="flag">'+flagImg(c)+'</span><span><b>'+esc(cname(c))+'</b>'+
               '<small>'+esc(t('capital'))+': '+esc(cityText(capitalShort(c)))+' · '+
               esc(continentName(c.continente))+'</small></span>'+
               '<span class="ep">'+esc(t('epShort'))+' #'+c.ep.n+'</span></button>';
@@ -3237,7 +3334,7 @@
           var letter=norm(cname(c)).charAt(0).toUpperCase();
           if(letter!==lastLetter){ html+='<div class="letter-head">'+letter+'</div>'; lastLetter=letter; }
           html+='<button type="button" class="country-row" data-iso="'+c.iso+'">'+
-            '<span class="flag">'+esc(c.flag)+'</span><span><b>'+esc(cname(c))+'</b>'+
+            '<span class="flag">'+flagImg(c)+'</span><span><b>'+esc(cname(c))+'</b>'+
             '<small>'+esc(t('capital'))+': '+esc(cityText(capitalShort(c)))+' · '+
             esc(continentName(c.continente))+'</small></span>'+
             '<span class="ep">'+esc(t('episode'))+'<br/>#'+c.ep.n+'</span></button>';
@@ -3598,6 +3695,80 @@
         if(!c.indep) return '';
         return c.indep<0?(-c.indep)+' '+esc(t4('bc')):String(c.indep);
       }
+      /* ---------- IDH e percepção da corrupção: lidos online, sem banco de dados ---------- */
+      var ISO3={};
+      'AF:AFG AL:ALB DZ:DZA AD:AND AO:AGO AG:ATG AR:ARG AM:ARM AU:AUS AT:AUT AZ:AZE BS:BHS BH:BHR BD:BGD BB:BRB BY:BLR BE:BEL BZ:BLZ BJ:BEN BT:BTN BO:BOL BA:BIH BW:BWA BR:BRA BN:BRN BG:BGR BF:BFA BI:BDI CV:CPV KH:KHM CM:CMR CA:CAN CF:CAF TD:TCD CL:CHL CN:CHN CO:COL KM:COM CG:COG CD:COD CR:CRI CI:CIV HR:HRV CU:CUB CY:CYP CZ:CZE DK:DNK DJ:DJI DM:DMA DO:DOM EC:ECU EG:EGY SV:SLV GQ:GNQ ER:ERI EE:EST SZ:SWZ ET:ETH FJ:FJI FI:FIN FR:FRA GA:GAB GM:GMB GE:GEO DE:DEU GH:GHA GR:GRC GD:GRD GT:GTM GN:GIN GW:GNB GY:GUY HT:HTI HN:HND HU:HUN IS:ISL IN:IND ID:IDN IR:IRN IQ:IRQ IE:IRL IL:ISR IT:ITA JM:JAM JP:JPN JO:JOR KZ:KAZ KE:KEN KI:KIR KP:PRK KR:KOR KW:KWT KG:KGZ LA:LAO LV:LVA LB:LBN LS:LSO LR:LBR LY:LBY LI:LIE LT:LTU LU:LUX MG:MDG MW:MWI MY:MYS MV:MDV ML:MLI MT:MLT MH:MHL MR:MRT MU:MUS MX:MEX FM:FSM MD:MDA MC:MCO MN:MNG ME:MNE MA:MAR MZ:MOZ MM:MMR NA:NAM NR:NRU NP:NPL NL:NLD NZ:NZL NI:NIC NE:NER NG:NGA MK:MKD NO:NOR OM:OMN PK:PAK PW:PLW PS:PSE PA:PAN PG:PNG PY:PRY PE:PER PH:PHL PL:POL PT:PRT QA:QAT RO:ROU RU:RUS RW:RWA KN:KNA LC:LCA VC:VCT WS:WSM SM:SMR ST:STP SA:SAU SN:SEN RS:SRB SC:SYC SL:SLE SG:SGP SK:SVK SI:SVN SB:SLB SO:SOM ZA:ZAF SS:SSD ES:ESP LK:LKA SD:SDN SR:SUR SE:SWE CH:CHE SY:SYR TW:TWN TJ:TJK TZ:TZA TH:THA TL:TLS TG:TGO TO:TON TT:TTO TN:TUN TR:TUR TM:TKM TV:TUV UG:UGA UA:UKR AE:ARE GB:GBR US:USA UY:URY UZ:UZB VU:VUT VA:VAT VE:VEN VN:VNM YE:YEM ZM:ZMB ZW:ZWE XK:OWID_KOS'.split(' ').forEach(function(p){ p=p.split(':'); ISO3[p[0]]=p[1]; });
+      var OWID='https://ourworldindata.org/grapher/', CSVQ='.csv?v=1&csvType=full';
+      var IDX={
+        hdi:{slugs:['human-development-index'],max:1,dec:3,src:'PNUD',data:null,failed:false},
+        cpi:{slugs:['corruption-perceptions-index','ti-corruption-perception-index'],max:100,dec:0,src:'Transparency International',data:null,failed:false}
+      };
+      var IDX_TXT={ /* IDH, corrupção, de, sem dado, carregando, fonte, nota */
+        pt:['IDH','Percepção da corrupção','de','Sem dado','Carregando…','Fonte','100 = menos corrupto'],
+        en:['Human Development Index','Corruption perceptions','of','No data','Loading…','Source','100 = least corrupt'],
+        fr:['IDH','Perception de la corruption','sur','Pas de donnée','Chargement…','Source','100 = le moins corrompu'],
+        de:['HDI','Korruptionswahrnehmung','von','Keine Daten','Wird geladen…','Quelle','100 = am wenigsten korrupt'],
+        es:['IDH','Percepción de la corrupción','de','Sin dato','Cargando…','Fuente','100 = menos corrupto'],
+        ar:['مؤشر التنمية البشرية','مدركات الفساد','من','لا توجد بيانات','جارٍ التحميل…','المصدر','100 = الأقل فسادًا'],
+        ru:['ИЧР','Восприятие коррупции','из','Нет данных','Загрузка…','Источник','100 = наименее коррумпировано'],
+        it:['ISU','Percezione della corruzione','su','Nessun dato','Caricamento…','Fonte','100 = meno corrotto'],
+        id:['IPM','Persepsi korupsi','dari','Tidak ada data','Memuat…','Sumber','100 = paling bersih'],
+        ms:['Indeks Pembangunan Manusia','Persepsi rasuah','daripada','Tiada data','Memuatkan…','Sumber','100 = paling bersih']
+      };
+      function parseIdx(csv){
+        var lines=csv.trim().split(/\r?\n/);
+        function cells(l){ return (l.match(/("([^"]|"")*"|[^,]*)(,|$)/g)||[]).map(function(x){return x.replace(/,$/,'').replace(/^"|"$/g,'')}); }
+        var head=cells(lines[0]), ic=head.indexOf('Code'), iy=head.indexOf('Year'), years={}, count={};
+        if(ic<0||iy<0) throw new Error('csv');
+        lines.slice(1).forEach(function(l){
+          var r=cells(l), code=r[ic], y=+r[iy], v=r[iy+1];
+          if(!/^([A-Z]{3}|OWID_KOS)$/.test(code)||v===''||isNaN(+v)) return;
+          (years[y]=years[y]||{})[code]=+v; count[y]=(count[y]||0)+1;
+        });
+        /* ano mais recente com cobertura ampla */
+        var y=Object.keys(count).filter(function(k){return count[k]>100}).sort().pop();
+        if(!y) throw new Error('vazio');
+        return {year:y,values:years[y],total:count[y]};
+      }
+      function loadIdx(key){
+        var x=IDX[key];
+        if(x.data) return Promise.resolve();
+        if(x.promise) return x.promise;
+        x.failed=false;
+        function attempt(i){
+          return fetch(OWID+x.slugs[i]+CSVQ)
+            .then(function(r){ if(!r.ok) throw new Error(r.status); return r.text(); })
+            .then(function(t){ x.data=parseIdx(t); })
+            .catch(function(e){ if(i+1<x.slugs.length) return attempt(i+1); throw e; });
+        }
+        x.promise=attempt(0).catch(function(){ x.failed=true; x.promise=null; });
+        return x.promise;
+      }
+      function idxHtml(c,key){
+        var x=IDX[key], L=IDX_TXT[UI_LANG]||IDX_TXT.en;
+        if(!x.data) return '<small>'+esc(x.failed?L[3]:L[4])+'</small>';
+        var code=ISO3[c.iso], v=x.data.values[code];
+        if(v===undefined) return '<small>'+esc(L[3])+' ('+x.data.year+')</small>';
+        var pos=1; for(var k in x.data.values) if(x.data.values[k]>v) pos++;
+        return '<b>'+v.toLocaleString(UI_LANG==='pt'?'pt-BR':UI_LANG,{minimumFractionDigits:x.dec,maximumFractionDigits:x.dec})+'</b>'+
+          '<span class="pos">'+esc(ordinal(pos))+' '+esc(L[2])+' '+x.data.total+'</span>'+
+          '<span class="bar"><i style="width:'+(v/x.max*100)+'%"></i></span>'+
+          '<small>'+(key==='cpi'?esc(L[6])+'. ':'')+esc(L[5])+': '+(key==='hdi'&&!/^(pt|es|fr|it)$/.test(UI_LANG)?'UNDP':x.src)+', '+x.data.year+' (Our World in Data)</small>';
+      }
+      function idxFacts(c){
+        var L=IDX_TXT[UI_LANG]||IDX_TXT.en;
+        return ['hdi','cpi'].map(function(key,i){
+          return fact(L[i],'<span class="idx" id="idx-'+key+'">'+idxHtml(c,key)+'</span>',true);
+        }).join('');
+      }
+      function refreshIdx(c){
+        ['hdi','cpi'].forEach(function(key){
+          loadIdx(key).then(function(){
+            var el=$('idx-'+key);
+            if(el && sheetIso===c.iso) el.innerHTML=idxHtml(c,key);
+          });
+        });
+      }
       function renderFacts(c){
         var nativos=(c.nativo||[]).filter(function(n){return n.comum});
         var maior=c.maiorCidade;
@@ -3611,7 +3782,7 @@
         }).join('<br/>');
         var vizinhos=(c.vizinhos||[]).map(function(v){
           var vc=byIso[v]; if(!vc) return '';
-          return '<button type="button" data-viz="'+v+'">'+esc(vc.flag)+' '+esc(cname(vc))+'</button>';
+          return '<button type="button" data-viz="'+v+'">'+flagImg(vc)+' '+esc(cname(vc))+'</button>';
         }).join('');
         $('facts').innerHTML=
           fact(t('fCapital'),c.capital.map(function(x){return cityLocalHtml(c,x)}).join('<br/>')+
@@ -3620,6 +3791,7 @@
           +fact(t('fPop'),popFact(c))
           +fact(t('fArea'),areaFact(c))
           +fact(t('fDensity'),densidade)
+          +idxFacts(c)
           +fact(t4('fIndep'),indepTxt(c))
           +fact(t('fContinent'),esc(continentName(c.continente))+(c.subregiao&&c.subregiao!==c.continente?' <small>· '+esc(subregionName(c.subregiao))+'</small>':''))
           +fact(t('fLanguages'),linguas.map(function(l){return esc(l.charAt(0).toUpperCase()+l.slice(1))}).join(', '),linguas.length>3)
@@ -3642,14 +3814,15 @@
           +fact(t('fDomain'),c.tld?esc(c.tld):'')
           +fact(t('fNeighbors'),vizinhos?'<span class="viz">'+vizinhos+'</span>':'<small>'+esc(t('noNeighbors'))+'</small>',true);
         $('govNote').textContent=govFacts(c,false)?t3('govNote'):'';
+        refreshIdx(c);
       }
       function openSheet(iso){
         var c=byIso[iso]; if(!c) return;
         stopSpeaking(); stopAnthem(); closePhoto();
         sheetIso=iso; selectedDiv=-1;
         try{ history.replaceState(null,'','#'+iso); }catch(e){}
-        $('sheetTitle').textContent=c.flag+' '+cname(c);
-        $('hFlag').textContent=c.flag||'🌐';
+        $('sheetTitle').innerHTML=flagImg(c)+' '+esc(cname(c));
+        $('hFlag').innerHTML=flagImg(c);
         $('hName').textContent=cname(c);
         $('hOfficial').textContent=(UI_LANG==='pt' && c.oficial &&
           norm(c.oficial)!==norm(c.nome))?c.oficial:'';
@@ -4240,7 +4413,7 @@
           return esc(currencyName(m))+' <small>('+esc(m.cod)+(m.simbolo?' · '+esc(m.simbolo):'')+')</small>';
         }).join('<br/>');
         var vizinhos=(c.vizinhos||[]).map(function(v){
-          var vc=byIso[v]; return vc?esc(vc.flag)+' '+esc(cname(vc)):'';
+          var vc=byIso[v]; return vc?flagImg(vc)+' '+esc(cname(vc)):'';
         }).filter(Boolean).join(' · ');
         var factsHtml=
           fact(t('fCapital'),c.capital.map(function(x){return cityLocalHtml(c,x)}).join('<br/>')+
@@ -4260,6 +4433,7 @@
                 ((n.oficial&&n.oficial!==n.comum)?'<br/><small>'+esc(t('officialPrefix'))+esc(n.oficial)+'</small>':'');
             }).join('<br/>'),nativos.length>1)
           +fact(t('fGov'),(c.governo||[]).map(function(g){return esc(govName(g))}).join(' · '))
+          +idxFacts(c).replace(/ id="idx-/g,' data-idx="')
           +govFacts(c,true)
           +anthemFact(c,true)
           +newspaperFact(c,true)
@@ -4277,7 +4451,7 @@
           '<div><div class="ps-brand">'+esc(t('atlas'))+' · Um País Por Vez</div>'+
           (dateTxt?'<div class="ps-date">'+esc(fmt(t2('generatedOn'),{date:dateTxt}))+'</div>':'')+
           '</div></div>'+
-          '<div class="ps-hero"><div class="ps-flag">'+esc(c.flag||'🌐')+'</div><div>'+
+          '<div class="ps-hero"><div class="ps-flag">'+flagImg(c)+'</div><div>'+
           '<h1>'+esc(cname(c))+'</h1>'+
           ((UI_LANG==='pt' && c.oficial && norm(c.oficial)!==norm(c.nome))?
             '<p class="ps-official">'+esc(c.oficial)+'</p>':'')+
